@@ -74,7 +74,7 @@ public static class Design
 		{
 			ressourcen = ressourcen.Replace("{{" + f.Key + "}}", f.Value);
 		}
-		Window fenster = (Window)XamlReader.Parse(xaml.Replace("{{Kopf}}", Kopf).Replace("{{Ressourcen}}", ressourcen));
+		Window fenster = (Window)XamlReader.Parse(Sprachen.Xaml(xaml).Replace("{{Kopf}}", Kopf).Replace("{{Ressourcen}}", ressourcen));
 		bool dunkel = Dunkel;
 		fenster.SourceInitialized += delegate
 		{

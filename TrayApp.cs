@@ -27,9 +27,9 @@ public sealed class TrayApp : ApplicationContext
 
 	private readonly NotifyIcon _tray;
 
-	private readonly ToolStripMenuItem _toggleItem;
+	private ToolStripMenuItem _toggleItem = null!;
 
-	private readonly ToolStripMenuItem _autoItem;
+	private ToolStripMenuItem _autoItem = null!;
 
 	private readonly FpsTracker _tracker = new FpsTracker();
 
@@ -63,56 +63,12 @@ public sealed class TrayApp : ApplicationContext
 		_overlay = new OverlayForm();
 		_overlay.ApplySettings(_settings.FpsColor, _settings.BgColor, _settings.ShowBackground ? _settings.BgTransparency : 100, _settings.TextTransparency, _settings.FontSize);
 		_overlay.SetCorner(_settings.Corner);
-		// Haken statt wechselnder Beschriftung: gesetzt = an
-		_toggleItem = new ToolStripMenuItem("Overlay anzeigen", null, delegate
-		{
-			ToggleOverlay();
-		})
-		{
-			Checked = _overlayVisible
-		};
-		_autoItem = new ToolStripMenuItem("Nur bei Spielen anzeigen", null, delegate
-		{
-			ToggleAutoDetect();
-		})
-		{
-			Checked = _settings.AutoDetect
-		};
-		ToolStripMenuItem value = new ToolStripMenuItem("Einstellungen…", null, delegate
-		{
-			OpenSettings();
-		});
-		ToolStripMenuItem value2 = new ToolStripMenuItem("Beenden", null, delegate
-		{
-			Exit();
-		});
-		ContextMenuStrip contextMenuStrip = new ContextMenuStrip
-		{
-			Items = 
-			{
-				(ToolStripItem)_toggleItem,
-				(ToolStripItem)_autoItem,
-				(ToolStripItem)value,
-				(ToolStripItem)new ToolStripSeparator(),
-				(ToolStripItem)value2
-			}
-		};
-		// Aussehen wie das Einstellungsfenster; vor jedem Öffnen neu, damit ein Wechsel hell/dunkel ankommt
-		MenueDesign.WendeAn(contextMenuStrip);
-		contextMenuStrip.Opening += delegate
-		{
-			MenueDesign.WendeAn(contextMenuStrip);
-		};
-		contextMenuStrip.HandleCreated += delegate
-		{
-			Design.RundeEcken(contextMenuStrip.Handle);
-		};
 		_tray = new NotifyIcon
 		{
 			Icon = LoadIcon(),
-			Text = (_tracker.UsesEtw ? "FPS Viewer (App-FPS)" : "FPS Viewer (ohne Adminrechte: nur Bildänderungen)"),
+			Text = SymbolText(),
 			Visible = true,
-			ContextMenuStrip = contextMenuStrip
+			ContextMenuStrip = BaueMenue()
 		};
 		_tray.DoubleClick += delegate
 		{
@@ -163,6 +119,60 @@ public sealed class TrayApp : ApplicationContext
 			}
 		};
 		vorwaermen.Start();
+	}
+
+	private string SymbolText()
+	{
+		return _tracker.UsesEtw ? T("FPS Viewer (App-FPS)") : T("FPS Viewer (ohne Adminrechte: nur Bildänderungen)");
+	}
+
+	private ContextMenuStrip BaueMenue()
+	{
+		// Haken statt wechselnder Beschriftung: gesetzt = an
+		_toggleItem = new ToolStripMenuItem(T("Overlay anzeigen"), null, delegate
+		{
+			ToggleOverlay();
+		})
+		{
+			Checked = _overlayVisible
+		};
+		_autoItem = new ToolStripMenuItem(T("Nur bei Spielen anzeigen"), null, delegate
+		{
+			ToggleAutoDetect();
+		})
+		{
+			Checked = _settings.AutoDetect
+		};
+		ToolStripMenuItem value = new ToolStripMenuItem(T("Einstellungen…"), null, delegate
+		{
+			OpenSettings();
+		});
+		ToolStripMenuItem value2 = new ToolStripMenuItem(T("Beenden"), null, delegate
+		{
+			Exit();
+		});
+		ContextMenuStrip contextMenuStrip = new ContextMenuStrip
+		{
+			Items = 
+			{
+				(ToolStripItem)_toggleItem,
+				(ToolStripItem)_autoItem,
+				(ToolStripItem)value,
+				(ToolStripItem)new ToolStripSeparator(),
+				(ToolStripItem)value2
+			}
+		};
+		// Aussehen wie das Einstellungsfenster; vor jedem Öffnen neu, damit ein Wechsel hell/dunkel ankommt
+		MenueDesign.WendeAn(contextMenuStrip);
+		contextMenuStrip.Opening += delegate
+		{
+			MenueDesign.WendeAn(contextMenuStrip);
+		};
+		contextMenuStrip.HandleCreated += delegate
+		{
+			Design.RundeEcken(contextMenuStrip.Handle);
+		};
+		return contextMenuStrip;
 	}
 
 	private void UpdateOverlayPosition()
@@ -242,6 +252,7 @@ public sealed class TrayApp : ApplicationContext
 			_settingsWindow.Aktiviere();
 			return;
 		}
+		bool englisch = Sprachen.Englisch;
 		_settingsOpen = true;
 		try
 		{
@@ -254,6 +265,12 @@ public sealed class TrayApp : ApplicationContext
 			_settingsOpen = false;
 			_probe.ResetForegroundCache();
 			_autoItem.Checked = _settings.AutoDetect;
+			if (englisch != Sprachen.Englisch)
+			{
+				// Das alte Menü nicht verwerfen: Dieser Aufruf kommt aus dem Klick auf seinen Eintrag
+				_tray.ContextMenuStrip = BaueMenue();
+				_tray.Text = SymbolText();
+			}
 		}
 	}
 

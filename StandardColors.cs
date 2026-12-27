@@ -4,25 +4,26 @@ namespace FpsViewer;
 
 public static class StandardColors
 {
+	/// <summary>Der deutsche Name steht auch in der Einstellungsdatei und bleibt dort immer deutsch; angezeigt wird TName(Name).</summary>
 	public static readonly (string Name, Color Color)[] List = new(string, Color)[17]
 	{
-		("Schwarz", Color.Black),
-		("Weiß", Color.White),
-		("Grau", Color.Gray),
-		("Dunkelgrau", Color.DimGray),
-		("Rot", Color.Red),
-		("Orange", Color.Orange),
-		("Gelb", Color.Yellow),
-		("Grün", Color.Lime),
-		("Türkis", Color.Cyan),
-		("Himmelblau", Color.DeepSkyBlue),
-		("Blau", Color.Blue),
-		("Lila", Color.Violet),
-		("Magenta", Color.Magenta),
-		("Pink", Color.Pink),
-		("Braun", Color.Peru),
-		("Gold", Color.Gold),
-		("Silber", Color.Silver)
+		(N("Schwarz"), Color.Black),
+		(N("Weiß"), Color.White),
+		(N("Grau"), Color.Gray),
+		(N("Dunkelgrau"), Color.DimGray),
+		(N("Rot"), Color.Red),
+		(N("Orange"), Color.Orange),
+		(N("Gelb"), Color.Yellow),
+		(N("Grün"), Color.Lime),
+		(N("Türkis"), Color.Cyan),
+		(N("Himmelblau"), Color.DeepSkyBlue),
+		(N("Blau"), Color.Blue),
+		(N("Lila"), Color.Violet),
+		(N("Magenta"), Color.Magenta),
+		(N("Pink"), Color.Pink),
+		(N("Braun"), Color.Peru),
+		(N("Gold"), Color.Gold),
+		(N("Silber"), Color.Silver)
 	};
 
 	public static Color Get(string name)

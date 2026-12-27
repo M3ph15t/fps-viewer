@@ -294,7 +294,8 @@ public sealed class FpsTracker : IDisposable
 			{
 				return false;
 			}
-			TraceEventSession session = new TraceEventSession("FpsViewer-PresentTrace")
+			// Prüfläufe (--daten) brauchen einen eigenen Namen: Ein zweiter Start unter demselben beendet die Messung des laufenden Programms
+			TraceEventSession session = new TraceEventSession(FpsSettings.TestOrdner == null ? SESSION_NAME : SESSION_NAME + "-Test")
 			{
 				StopOnDispose = true,
 				BufferSizeMB = 16

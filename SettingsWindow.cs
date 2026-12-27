@@ -15,6 +15,8 @@ public sealed class Farbwahl
 {
 	public string Name { get; }
 
+	public string Anzeige => TName(Name);
+
 	public Brush Pinsel { get; }
 
 	public Farbwahl(string name, System.Drawing.Color farbe)
@@ -41,7 +43,7 @@ public sealed class SettingsWindow
 					<StackPanel Orientation="Horizontal">
 						<Ellipse Width="14" Height="14" Fill="{Binding Pinsel}" Stroke="{StaticResource Rand}" StrokeThickness="1"
 								 Margin="0,0,10,0" VerticalAlignment="Center"/>
-						<TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+						<TextBlock Text="{Binding Anzeige}" VerticalAlignment="Center"/>
 					</StackPanel>
 				</DataTemplate>
 				<DataTemplate x:Key="ProzessVorlage">
@@ -164,6 +166,16 @@ public sealed class SettingsWindow
 								</StackPanel>
 							</Border>
 
+							<!-- Sprache -->
+							<TextBlock Text="ALLGEMEIN" Style="{StaticResource Abschnitt}"/>
+							<Border Style="{StaticResource Kasten}">
+								<Grid Margin="0,7">
+									<Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+									<TextBlock Text="Sprache / Language" VerticalAlignment="Center"/>
+									<ComboBox x:Name="Sprache" Grid.Column="1" Style="{StaticResource Auswahlfeld}" AutomationProperties.Name="Sprache / Language"/>
+								</Grid>
+							</Border>
+
 						</StackPanel>
 					</ScrollViewer>
 
@@ -177,7 +189,7 @@ public sealed class SettingsWindow
 		</Window>
 		""";
 
-	private static readonly string[] EckenNamen = { "Oben links", "Oben rechts", "Unten links", "Unten rechts" };
+	private static readonly string[] EckenNamen = { N("Oben links"), N("Oben rechts"), N("Unten links"), N("Unten rechts") };
 
 	private readonly FpsSettings _settings;
 
@@ -186,6 +198,8 @@ public sealed class SettingsWindow
 	private readonly ComboBox _fpsFarbe;
 
 	private readonly ComboBox _bgFarbe;
+
+	private readonly ComboBox _sprache;
 
 	private readonly Slider _schrift;
 
@@ -234,6 +248,7 @@ public sealed class SettingsWindow
 
 		_fpsFarbe = Hole<ComboBox>("FpsFarbe");
 		_bgFarbe = Hole<ComboBox>("BgFarbe");
+		_sprache = Hole<ComboBox>("Sprache");
 		_schrift = Hole<Slider>("Schrift");
 		_textTransparenz = Hole<Slider>("TextTransparenz");
 		_bgTransparenz = Hole<Slider>("BgTransparenz");
@@ -253,6 +268,8 @@ public sealed class SettingsWindow
 		_bgFarbe.ItemsSource = farben;
 		_fpsFarbe.SelectedIndex = Math.Max(0, Array.FindIndex(farben, f => f.Name == _settings.FpsColorName));
 		_bgFarbe.SelectedIndex = Math.Max(0, Array.FindIndex(farben, f => f.Name == _settings.BgColorName));
+		_sprache.ItemsSource = Sprachen.Namen;
+		_sprache.SelectedIndex = Math.Max(0, Array.IndexOf(Sprachen.Werte, Sprachen.Erzwungen ?? _settings.Sprache));
 		_schrift.Value = Math.Clamp(_settings.FontSize, 12, 36);
 		_textTransparenz.Value = Math.Clamp(_settings.TextTransparency, 0, 100);
 		_bgTransparenz.Value = Math.Clamp(_settings.BgTransparency, 0, 100);
@@ -343,6 +360,29 @@ public sealed class SettingsWindow
 		}
 	}
 
+	/// <summary>Nur für Prüfungen: bildet das Fenster mit den gespeicherten Einstellungen ab, ohne es zu zeigen.</summary>
+	public static void BildeAb(string datei)
+	{
+		using OverlayForm overlay = new OverlayForm();
+		SettingsWindow fenster = new SettingsWindow(FpsSettings.Load(), overlay);
+		FrameworkElement inhalt = (FrameworkElement)fenster.Fenster.Content;
+		fenster.Fenster.MaxHeight = double.PositiveInfinity;
+		fenster.Fenster.Content = null;
+		Border rahmen = new Border { Resources = fenster.Fenster.Resources, Background = fenster.Fenster.Background, Child = inhalt, Width = 464 };
+		System.Windows.Documents.TextElement.SetForeground(rahmen, fenster.Fenster.Foreground);
+		System.Windows.Documents.TextElement.SetFontFamily(rahmen, fenster.Fenster.FontFamily);
+		System.Windows.Documents.TextElement.SetFontSize(rahmen, fenster.Fenster.FontSize);
+		rahmen.Measure(new Size(464, double.PositiveInfinity));
+		rahmen.Arrange(new Rect(rahmen.DesiredSize));
+		rahmen.UpdateLayout();
+		RenderTargetBitmap bild = new RenderTargetBitmap(464, (int)rahmen.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+		bild.Render(rahmen);
+		PngBitmapEncoder png = new PngBitmapEncoder();
+		png.Frames.Add(BitmapFrame.Create(bild));
+		using FileStream ziel = File.Create(datei);
+		png.Save(ziel);
+	}
+
 	/// <summary>Holt das Fenster nach vorn (wenn die Einstellungen schon offen sind).</summary>
 	public void Aktiviere()
 	{
@@ -353,9 +393,9 @@ public sealed class SettingsWindow
 		Fenster.Activate();
 	}
 
-	private T Hole<T>(string name) where T : class
+	private TElement Hole<TElement>(string name) where TElement : class
 	{
-		return Fenster.FindName(name) as T ?? throw new InvalidOperationException("Element fehlt im Fenster: " + name);
+		return Fenster.FindName(name) as TElement ?? throw new InvalidOperationException(T("Element fehlt im Fenster: {0}", name));
 	}
 
 	private static ImageSource? LadeSymbol()
@@ -392,9 +432,9 @@ public sealed class SettingsWindow
 	private void ZeigeWerte()
 	{
 		_schriftWert.Text = $"{(int)_schrift.Value} pt";
-		_textTransparenzWert.Text = $"{(int)_textTransparenz.Value} %";
-		_bgTransparenzWert.Text = $"{(int)_bgTransparenz.Value} %";
-		_eckeWert.Text = EckenNamen[(int)GewaehlteEcke()];
+		_textTransparenzWert.Text = T("{0} %", (int)_textTransparenz.Value);
+		_bgTransparenzWert.Text = T("{0} %", (int)_bgTransparenz.Value);
+		_eckeWert.Text = TName(EckenNamen[(int)GewaehlteEcke()]);
 	}
 
 	private void ZeigeHintergrundAktiv()
@@ -455,6 +495,14 @@ public sealed class SettingsWindow
 		_settings.FontSize = (int)_schrift.Value;
 		_settings.Corner = GewaehlteEcke();
 		_settings.ExcludedProcesses = _prozesse.ToList();
+		string sprache = Sprachen.Werte[Math.Max(0, _sprache.SelectedIndex)];
+		if (sprache != (Sprachen.Erzwungen ?? _settings.Sprache))
+		{
+			// Menü und Symbol beschriftet TrayApp nach dem Schließen neu
+			Sprachen.Erzwungen = null;
+			_settings.Sprache = sprache;
+			Sprachen.Waehle(sprache);
+		}
 		_settings.Save();
 		_gespeichert = true;
 		Fenster.Close();

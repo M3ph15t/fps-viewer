@@ -19,7 +19,7 @@
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
     <Company>FpsViewer</Company>
     <Product>FpsViewer</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
     <!-- Keine Pfade des Bau-Rechners in EXE/PDB einbetten -->
     <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>

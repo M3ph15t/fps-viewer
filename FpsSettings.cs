@@ -8,9 +8,9 @@ namespace FpsViewer;
 
 public sealed class FpsSettings
 {
-	public string FpsColorName { get; set; } = "Grün";
+	public string FpsColorName { get; set; } = N("Grün");
 
-	public string BgColorName { get; set; } = "Schwarz";
+	public string BgColorName { get; set; } = N("Schwarz");
 
 	public bool ShowBackground { get; set; }
 
@@ -26,6 +26,9 @@ public sealed class FpsSettings
 
 	public OverlayCorner Corner { get; set; } = OverlayCorner.TopRight;
 
+	/// <summary>auto, de oder en.</summary>
+	public string Sprache { get; set; } = "auto";
+
 	public Color FpsColor => StandardColors.Get(FpsColorName);
 
 	public Color BgColor => StandardColors.Get(BgColorName);
@@ -38,6 +41,13 @@ public sealed class FpsSettings
 	public static string SettingsPath => Path.Combine(SettingsDir, "settings.json");
 
 	public static FpsSettings Load()
+	{
+		FpsSettings einstellungen = Lies();
+		Sprachen.Waehle(einstellungen.Sprache);
+		return einstellungen;
+	}
+
+	private static FpsSettings Lies()
 	{
 		try
 		{

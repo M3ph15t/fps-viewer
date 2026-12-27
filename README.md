@@ -1,78 +1,92 @@
 # FPS Viewer
 
-Zeigt die Bilder pro Sekunde der Anwendung im Vordergrund als kleines Overlay in einer Bildschirmecke.
-Die fertige Anwendung ist eine einzelne `FpsViewer.exe`; sie braucht Adminrechte (für die echte FPS-Messung
-über Windows-Ereignisse) und sitzt nach dem Start im Infobereich neben der Uhr.
+English | [Deutsch](README.de.md)
 
-## Woher dieser Quelltext stammt
+Shows the frames per second of the foreground application as a small overlay in a corner of the screen.
+The finished program is a single `FpsViewer.exe`. It needs admin rights (to measure real FPS from Windows events)
+and sits in the notification area next to the clock after it starts.
 
-Der ursprüngliche Projektordner war verloren gegangen. Am 05.12.2026 wurde der Quelltext deshalb aus
-der eigenen `FpsViewer.exe` (Stand 23.11.2026) mit ILSpy zurückübersetzt. Messung, Overlay und
-Einstellungsdatei sind unverändert übernommen; Variablennamen in diesen Dateien stammen teils vom
-Decompiler (`num`, `text2` …).
+**Language:** German if the Windows display language is German, otherwise English. You can change it in the settings
+under "Sprache / Language".
 
-Neu seit dem 05.12.2026 (Version 1.1.0):
+## Where this source code comes from
 
-- **Einstellungsfenster** im selben Stil wie UAC-Frei (hell/dunkel nach der Windows-Einstellung für
-  Apps): Farbauswahl mit Farbpunkten, Schieberegler, Schalter, Positionswahl über die vier Ecken,
-  ausgeschlossene Prozesse als Liste mit „x“ zum Entfernen.
-- **„Abbrechen“ stellt das Overlay zurück.** Vorher blieb die Vorschau bis zum nächsten Start stehen.
-- **Tray-Menü** im selben Stil, mit Haken statt wechselnder Texte: „Overlay anzeigen“ und
-  „Nur bei GPU-Apps anzeigen“.
-- Die Einstellungen lassen sich nicht mehr doppelt öffnen; ein zweiter Klick holt das Fenster nach vorn.
+The original project folder was lost. On December 5, 2026, the source code was therefore decompiled with ILSpy from the
+author's own `FpsViewer.exe` (as of November 23, 2026). Measurement, overlay and settings file were kept unchanged; some
+variable names in these files come from the decompiler (`num`, `text2` …). Comments and most identifiers are German.
 
-Seit dem 06.12.2026 (Tempo des Einstellungsfensters):
+New since December 5, 2026 (version 1.1.0):
 
-- **Software-Darstellung** (`Design.LadeFenster` setzt `RenderOptions.ProcessRenderMode = SoftwareOnly`).
-  Mit Grafikkarte übersetzt WPF beim Zeigen und Schließen Shader; der Shader-Compiler öffnet dabei jedes
-  Mal die EXE, und bei der 68 MB großen Einzeldatei-EXE dauert jedes Öffnen rund zwei Sekunden. Das
-  Fenster hing dadurch beim Schließen 15 bis 45 Sekunden, und ein neuer Klick auf „Einstellungen…“ holte
-  so lange nur das unsichtbare alte Fenster nach vorn. Nicht wieder auf Grafikkarte umstellen.
-- **Vorwärmen:** 1,5 Sekunden nach dem Programmstart wird das Fenster einmal unsichtbar aufgebaut
-  (`SettingsWindow.Vorwaermen`, im Hauptfaden – in einem eigenen Faden bringt es nichts). Sonst dauert
-  das erste Öffnen zwei bis vier Sekunden. Kostet etwa 40 MB Arbeitsspeicher; Overlay und Tray-Menü
-  stehen dabei einmalig kurz.
+- **Settings window** in the same style as UAC-Frei (light/dark, following the Windows setting for apps): color
+  selection with color dots, sliders, switches, position selection with four corners, excluded processes as a list
+  with an "x" to remove them.
+- **"Cancel" resets the overlay.** Before, the preview stayed until the next start.
+- **Tray menu** in the same style, with check marks instead of changing texts.
+- The settings can no longer be opened twice; a second click brings the window to the front.
 
-Seit dem 06.12.2026 (nur noch Spiele):
+Since December 6, 2026 (speed of the settings window):
 
-- **„Nur bei Spielen anzeigen“** (vorher „Nur bei GPU-Apps anzeigen“): Das Overlay erscheint nur, wenn das
-  Programm im Vordergrund die Grafikkarte anhaltend mit 3D-Arbeit belastet. Gemessen wird einmal je
-  Sekunde über die Windows-Leistungszähler „GPU Engine“ (dieselben Werte wie im Task-Manager), nur für
-  den Prozess des Vordergrundfensters. Vorher reichte es, dass ein Programm Bilder ausgab oder eine
-  Grafik-Bibliothek geladen hatte – das trifft auf fast jedes Programm zu.
-- **Regel** (`GpuAppProbe.cs`): ab 10 % 3D-Last in zwei Messungen hintereinander gilt das Programm als
-  Spiel (`SCHWELLE_AN`). Es bleibt eines, solange es mindestens 2 % Last macht oder die letzte solche
-  Messung höchstens 30 Sekunden her ist (`SCHWELLE_HALTEN`, `HALTEN_MS`) – so verschwindet das Overlay
-  nicht in Menüs und Ladebildschirmen. Nach Alt+Tab zurück ins Spiel ist es sofort wieder da.
-- **Folgen:** Nach dem Spielstart dauert es zwei bis drei Sekunden, bis das Overlay erscheint. Browser
-  fallen heraus, weil sie ihre Grafik in einem eigenen Prozess ohne Fenster rechnen. Ein sehr
-  genügsames Spiel unter 10 % Last wird nicht erkannt – dann `SCHWELLE_AN` senken. Sind die
-  Leistungszähler nicht lesbar, erscheint das Overlay mit diesem Schalter gar nicht. Die Liste der
-  ausgeschlossenen Prozesse gilt weiter.
+- **Software rendering** (`Design.LadeFenster` sets `RenderOptions.ProcessRenderMode = SoftwareOnly`). With the graphics
+  card, WPF compiles shaders when the window is shown and closed. The shader compiler opens the EXE each time, and
+  with the 68 MB single-file EXE, each opening takes about two seconds. This made the window hang for 15 to 45 seconds
+  on closing, and during that time another click on "Settings…" only brought the invisible old window to the front.
+  Don't switch back to the graphics card.
+- **Warm-up:** 1.5 seconds after the program starts, the window is built once invisibly (`SettingsWindow.Vorwaermen`, on
+  the main thread; on a separate thread it has no effect). Otherwise the first opening takes two to four seconds. This
+  costs about 40 MB of memory, and the overlay and tray menu pause briefly once.
 
-## Dateien
+Since December 6, 2026 (games only):
 
-| Datei | Zweck |
+- **"Show only in games"** (previously "only for GPU apps"): the overlay only appears if the foreground program puts a
+  sustained 3D load on the graphics card. This is measured once per second with the Windows performance counters
+  "GPU Engine" (the same values as in Task Manager), only for the process of the foreground window. Before, it was
+  enough for a program to output frames or to have loaded a graphics library, which is true for almost every program.
+- **Rule** (`GpuAppProbe.cs`): a program counts as a game from 10% 3D load in two consecutive measurements
+  (`SCHWELLE_AN`). It remains one as long as it causes at least 2% load or the last such measurement is no more than
+  30 seconds old (`SCHWELLE_HALTEN`, `HALTEN_MS`), so the overlay doesn't disappear in menus and loading screens. After
+  Alt+Tab back into the game, it is there again immediately.
+- **Consequences:** After a game starts, it takes two to three seconds for the overlay to appear. Browsers are left out
+  because they render their graphics in a separate process without a window. A very light game below 10% load is not
+  detected; in that case, lower `SCHWELLE_AN`. If the performance counters can't be read, the overlay doesn't appear at
+  all with this option. The list of excluded processes still applies.
+
+Since December 27, 2026 (version 1.2.0):
+
+- **English user interface**, selectable in the settings. Color names in the settings file remain German, and existing
+  files keep working unchanged.
+
+## Files
+
+| File | Purpose |
 |---|---|
-| `Program.cs`, `TrayApp.cs` | Start, Symbol im Infobereich, Menü, Zeitgeber für das Overlay |
-| `OverlayForm.cs` | das Overlay selbst (durchsichtiges Fenster) |
-| `FpsTracker.cs`, `GpuAppProbe.cs` | FPS-Messung und Erkennung, ob vorn ein Spiel läuft (3D-Last der Grafikkarte) |
-| `FpsSettings.cs`, `StandardColors.cs`, `OverlayCorner.cs` | Einstellungen (`%AppData%\FpsViewer\settings.json`) und Farbliste |
-| `SettingsWindow.cs` | Einstellungsfenster (WPF) |
-| `Design.cs`, `MenueDesign.cs` | Farben und Stile für Fenster und Tray-Menü |
-| `bauen.cmd` | baut `ausgabe\FpsViewer.exe` als eine einzige Datei mit eingebauter .NET-Laufzeit |
+| `Program.cs`, `TrayApp.cs` | start, notification area icon, menu, timer for the overlay |
+| `OverlayForm.cs` | the overlay itself (transparent window) |
+| `FpsTracker.cs`, `GpuAppProbe.cs` | FPS measurement and detection of a game in the foreground (3D load of the graphics card) |
+| `FpsSettings.cs`, `StandardColors.cs`, `OverlayCorner.cs` | settings (`%AppData%\FpsViewer\settings.json`) and color list |
+| `SettingsWindow.cs` | settings window (WPF) |
+| `Sprachen.cs`, `Englisch.cs` | language switching and the English texts |
+| `Design.cs`, `MenueDesign.cs` | colors and styles for windows and tray menu |
+| `bauen.cmd` | builds `ausgabe\FpsViewer.exe` as a single file with the .NET runtime included |
 
-## Bauen und einsetzen
+## Build and install
 
-1. `bauen.cmd` ausführen (braucht das .NET SDK 8).
-2. FPS Viewer über das Tray-Menü beenden.
-3. `ausgabe\FpsViewer.exe` an den gewünschten Ort kopieren.
+1. Run `bauen.cmd` (requires the .NET SDK 8).
+2. Exit FPS Viewer from the tray menu.
+3. Copy `ausgabe\FpsViewer.exe` to where you want it.
 
-**Defender:** Ist die ASR-Regel „Ausführbare Dateien blockieren, außer sie sind
-verbreitet, alt genug oder vertrauenswürdig“ aktiv, scheitert der Start jeder frisch gebauten EXE mit
-„Zugriff verweigert“, bis man in der Windows-Benachrichtigung „Zulassen“ wählt oder eine ASR-Ausnahme
-einträgt (z. B. mit dem Werkzeug Defender-Regeln).
+**Defender:** If the ASR rule "Block executable files from running unless they meet a prevalence, age, or trusted list
+criterion" is active, every freshly built EXE fails to start with "Access is denied" until you select "Allow" in the
+Windows notification or add an ASR exclusion (for example with the tool Defender-Regeln).
 
-## Lizenz
+## Testing
 
-MIT, siehe [LICENSE](LICENSE). Verwendet [Microsoft.Diagnostics.Tracing.TraceEvent](https://www.nuget.org/packages/Microsoft.Diagnostics.Tracing.TraceEvent) (MIT).
+| Switch | Purpose |
+|---|---|
+| `--sprache auto\|de\|en` | language for this start, overrides the setting |
+| `--daten <folder>` | separate settings folder, use it with all tests |
+| `--bild <PNG>` | saves a picture of the settings window |
+| `--sprachtest <source folder> <file>` | finds texts in the source code without an English translation |
+
+## License
+
+MIT, see [LICENSE](LICENSE). Uses [Microsoft.Diagnostics.Tracing.TraceEvent](https://www.nuget.org/packages/Microsoft.Diagnostics.Tracing.TraceEvent) (MIT).
